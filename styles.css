@@ -210,3 +210,41 @@ output {
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; }
 }
+
+/* Guided pour-over */
+.ratios { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.brew-timer .section-label { margin-top: 0; }
+.timer-recipe { font-weight: 650; text-align: center; margin: 18px 0 6px; }
+.timer-display { text-align: center; padding: 14px 12px; background: var(--good); border-radius: 15px; }
+#brew-clock { font-size: clamp(3rem, 13vw, 4.5rem); letter-spacing: -.045em; color: var(--accent); }
+.timer-stage-name { font-weight: 750; font-size: 1.25rem; margin: 8px 0 3px; }
+.timer-pour { font-size: 1.65rem; font-weight: 750; line-height: 1.2; margin: 6px 0; }
+.timer-scale, .timer-next { font-size: .9rem; color: var(--muted); margin: 6px 0; }
+.timer-next { margin-top: 12px; font-weight: 650; }
+#timer-progress { width: 100%; height: 9px; accent-color: var(--accent); margin: 7px 0; }
+.timer-steps { list-style: none; padding: 0; margin: 14px 0; display: grid; gap: 6px; }
+.timer-step { display: grid; grid-template-columns: 3.5rem minmax(0, 1fr); gap: 9px; padding: 11px 10px; border: 1px solid var(--line); border-radius: 12px; }
+.timer-step.active { background: var(--good); border: 2px solid var(--accent); padding: 10px 9px; }
+.timer-step.done { color: var(--muted); }
+.timer-step-time { font-weight: 650; font-variant-numeric: tabular-nums; }
+.timer-step strong, .timer-step-meta { display: block; }
+.timer-add { margin-top: 3px; font-size: 1.05rem; color: var(--accent); }
+.timer-step-meta { font-size: .875rem; color: var(--muted); }
+.timer-actions { display: flex; gap: 8px; }
+.timer-actions .save-button { flex: 1; }
+.timer-actions .tool-button { margin: 0; }
+.timer-finish { width: 100%; margin-top: 8px; }
+.timer-sound { display: flex; align-items: center; gap: 8px; margin: 12px 0 0; font-size: .95rem; }
+.timer-sound input { width: 18px; height: 18px; accent-color: var(--accent); }
+.brew-timer button:disabled { opacity: .55; cursor: not-allowed; }
+.choice input:disabled + span { cursor: not-allowed; opacity: .7; }
+
+.brew-guide summary { cursor: pointer; font-weight: 750; min-height: 44px; display: list-item; padding: 9px 0; color: var(--accent); }
+.brew-guide summary:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+.brew-guide h3 { font-size: 1.05rem; margin: 19px 0 8px; }
+.brew-tips { margin: 0; }
+.brew-tips dt { font-weight: 700; margin-top: 12px; }
+.brew-tips dd { margin: 3px 0 0; }
+.brew-tip-list { margin: 0; padding-left: 20px; }
+.brew-tip-list li + li { margin-top: 8px; }
+.brew-guide a { color: var(--accent); font-weight: 650; overflow-wrap: anywhere; }
