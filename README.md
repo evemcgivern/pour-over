@@ -6,9 +6,10 @@ A free pour-over ratio calculator. Static site, no build, no accounts, no analyt
 
 ## What it does
 - Coffee-first, water-first, and finished-mug modes
-- Ratios 1:14 to 1:18, g / oz / mL / fl oz conversion
+- Ratios 1:12 to 1:20, g / oz / mL / fl oz conversion
 - Finished-mug mode estimates water kept by the grounds (about 2.1 g per g of coffee; [UC Davis study](https://doi.org/10.1111/1750-3841.16531))
-- "Adjust by taste" tips
+- Guided pour-over timer with incremental US fl oz / gram amounts, cumulative scale targets, pause/resume, sound cues and manual finish
+- Expandable troubleshooting guide for taste, filtration, grinder, pour technique, roast and fermentation; taste check-in tips
 - Opt-in brew history saved in the browser only, with per-entry delete, undo, and clear-all
 - Backup and restore as JSON (restore adds brews, never replaces)
 - Copy for Google Sheets, or download a CSV
@@ -28,8 +29,12 @@ A free pour-over ratio calculator. Static site, no build, no accounts, no analyt
 - **Limits of GitHub Pages:** it cannot send HTTP headers, so `frame-ancestors` (clickjacking protection) and HSTS are not set by this repo. GitHub serves HTTPS and HSTS for `github.io` itself.
 - **Repo rules:** the default branch is protected: changes arrive by pull request only, with no direct pushes, force-pushes, or deletion. Only squash merges are allowed. Pages enforces HTTPS, and secret scanning, push protection, and private vulnerability reporting are turned on when the repo goes public. Keep third-party scripts out; if one is ever needed, update the CSP deliberately.
 
+## Testing
+- Run `node tests/smoke.cjs` for dependency-free calculator, timer, and history smoke checks using a mock DOM and clock.
+- Before merging a timer change, test on a real phone: start, pause/resume, audio cues, screen wake, finish/reset, and offline reload.
+
 ## Maintenance
-- Any change to a cached file: bump `CACHE` in `sw.js` (now `live-brew-v4`), or installed copies keep the old version.
+- Any change to a cached file: bump `CACHE` in `sw.js` (now `live-brew-v5`), or installed copies keep the old version.
 - If the public URL differs from the one above, change it in `index.html` (canonical, `og:url`, `og:image`, `twitter:image`, JSON-LD `url` and `image`), `sitemap.xml`, and `llms.txt`.
 - After editing `og-image.svg`: `rsvg-convert -w 1200 -h 630 og-image.svg -o og-image.png`.
 

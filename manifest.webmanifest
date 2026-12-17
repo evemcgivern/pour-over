@@ -1,7 +1,7 @@
 {
   "name": "Live Brew · pour-over calculator",
   "short_name": "Live Brew",
-  "description": "Pour-over coffee ratio calculator with a local-only brew log.",
+  "description": "Pour-over coffee ratio calculator, guided timer and local-only brew log.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",

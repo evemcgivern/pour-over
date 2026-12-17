@@ -13,13 +13,13 @@
   <meta name="apple-mobile-web-app-title" content="Live Brew">
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23174c3b' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 9h12v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z'/%3E%3Cpath d='M16 10.5h1.5a2.5 2.5 0 0 1 0 5H15.5'/%3E%3Cpath d='M7.5 3.5c-.8 1 .8 1.6 0 2.8M11 3.5c-.8 1 .8 1.6 0 2.8'/%3E%3C/svg%3E">
   <title>Pour-Over Ratio Calculator: Coffee to Water | Live Brew</title>
-  <meta name="description" content="Free pour-over coffee ratio calculator. Enter coffee, brew water, or finished mug size and get the rest at 1:14 to 1:18. Works offline, no accounts.">
+  <meta name="description" content="Free pour-over coffee ratio calculator. Enter coffee, brew water, or finished mug size and get the rest at 1:12 to 1:20. Works offline, no accounts.">
   <meta name="author" content="Eve McGivern">
   <link rel="canonical" href="https://evemcgivern.github.io/pour-over/">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Live Brew">
   <meta property="og:title" content="Pour-Over Ratio Calculator: Coffee to Water | Live Brew">
-  <meta property="og:description" content="Free pour-over coffee ratio calculator. Enter coffee, brew water, or finished mug size and get the rest at 1:14 to 1:18. Works offline, no accounts.">
+  <meta property="og:description" content="Free pour-over coffee ratio calculator. Enter coffee, brew water, or finished mug size and get the rest at 1:12 to 1:20. Works offline, no accounts.">
   <meta property="og:url" content="https://evemcgivern.github.io/pour-over/">
   <meta property="og:image" content="https://evemcgivern.github.io/pour-over/og-image.png">
   <meta property="og:image:width" content="1200">
@@ -27,7 +27,7 @@
   <meta property="og:image:alt" content="Live Brew: a free pour-over coffee ratio calculator, shown with a coffee cup icon on a green and cream background.">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Pour-Over Ratio Calculator: Coffee to Water | Live Brew">
-  <meta name="twitter:description" content="Free pour-over coffee ratio calculator. Enter coffee, brew water, or finished mug size and get the rest at 1:14 to 1:18. Works offline, no accounts.">
+  <meta name="twitter:description" content="Free pour-over coffee ratio calculator. Enter coffee, brew water, or finished mug size and get the rest at 1:12 to 1:20. Works offline, no accounts.">
   <meta name="twitter:image" content="https://evemcgivern.github.io/pour-over/og-image.png">
   <meta name="twitter:image:alt" content="Live Brew: a free pour-over coffee ratio calculator, shown with a coffee cup icon on a green and cream background.">
   <script type="application/ld+json">
@@ -36,7 +36,7 @@
   "@type": "WebApplication",
   "name": "Live Brew",
   "url": "https://evemcgivern.github.io/pour-over/",
-  "description": "Free pour-over coffee ratio calculator. Enter coffee, brew water, or finished mug size and get the rest at 1:14 to 1:18. Works offline, no accounts.",
+  "description": "Free pour-over coffee ratio calculator. Enter coffee, brew water, or finished mug size and get the rest at 1:12 to 1:20. Works offline, no accounts.",
   "applicationCategory": "LifestyleApplication",
   "operatingSystem": "Any",
   "browserRequirements": "Requires a modern web browser with JavaScript enabled.",
@@ -54,10 +54,11 @@
   "image": "https://evemcgivern.github.io/pour-over/og-image.png",
   "featureList": [
     "Enter coffee, brew-water, or finished-mug amount and get the other amounts",
-    "Choose a ratio from 1:14 to 1:18 (default 1:16)",
+    "Choose a ratio from 1:12 to 1:20 (default 1:16)",
     "Convert between g, oz, mL, and US fl oz",
     "Finished-mug mode estimates water retained by grounds (about 2.1 g per g of coffee, from a UC Davis coffee-brewing study)",
     "Taste-based adjustment tips",
+    "Guided pour timer with individual US fl oz and gram amounts",
     "Opt-in brew history saved only in your browser (localStorage); no accounts, no analytics, no sync",
     "Backup and restore as JSON",
     "Copy or CSV export for Google Sheets",
@@ -75,7 +76,7 @@
       "name": "What is a good starting coffee-to-water ratio for pour-over?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "1:16, meaning 1 g of coffee to 16 g of water, is a common starting point and is the default in Live Brew. The calculator lets you choose any ratio from 1:14 to 1:18."
+        "text": "1:16, meaning 1 g of coffee to 16 g of water, is a common starting point and is the default in Live Brew. The calculator lets you choose any ratio from 1:12 to 1:20."
       }
     },
     {
@@ -159,9 +160,9 @@
         <fieldset>
           <legend id="concentration-title">How concentrated do you like your cup?</legend>
           <div class="segmented preference-grid">
-            <label class="choice preference-choice"><input type="radio" name="concentration" value="more"><span>More concentrated<small>1 : 15</small></span></label>
+            <label class="choice preference-choice"><input type="radio" name="concentration" value="more"><span>More concentrated<small>1 : 14</small></span></label>
             <label class="choice preference-choice"><input type="radio" name="concentration" value="balanced" checked><span>Balanced<small>1 : 16</small></span></label>
-            <label class="choice preference-choice"><input type="radio" name="concentration" value="less"><span>Less concentrated<small>1 : 17</small></span></label>
+            <label class="choice preference-choice"><input type="radio" name="concentration" value="less"><span>Less concentrated<small>1 : 18</small></span></label>
           </div>
           <p class="help">This chooses a starting ratio. Concentration affects strength; extraction and the coffee also shape flavor. Fine-tune the ratio below.</p>
         </fieldset>
@@ -170,11 +171,15 @@
           <fieldset class="block">
             <legend>Coffee-to-water ratio</legend>
             <div class="ratios">
+              <label class="choice"><input type="radio" name="ratio" value="12"><span>1 : 12</span></label>
+              <label class="choice"><input type="radio" name="ratio" value="13"><span>1 : 13</span></label>
               <label class="choice"><input type="radio" name="ratio" value="14"><span>1 : 14</span></label>
               <label class="choice"><input type="radio" name="ratio" value="15"><span>1 : 15</span></label>
               <label class="choice"><input type="radio" name="ratio" value="16" checked><span>1 : 16</span></label>
               <label class="choice"><input type="radio" name="ratio" value="17"><span>1 : 17</span></label>
               <label class="choice"><input type="radio" name="ratio" value="18"><span>1 : 18</span></label>
+              <label class="choice"><input type="radio" name="ratio" value="19"><span>1 : 19</span></label>
+              <label class="choice"><input type="radio" name="ratio" value="20"><span>1 : 20</span></label>
             </div>
           </fieldset>
         </details>
@@ -194,6 +199,65 @@
         <p class="sr-only" id="announcement" role="status" aria-live="polite" aria-atomic="true"></p>
       </div>
 
+      <section class="block field-box brew-timer" aria-labelledby="brew-timer-title">
+        <h2 id="brew-timer-title" class="section-label">Guided pour-over</h2>
+        <p class="help">Rinse the filter, discard the rinse water, add your coffee, then start the timer as you begin the bloom.</p>
+        <p id="timer-recipe" class="timer-recipe"></p>
+        <div class="timer-display">
+          <output id="brew-clock" aria-label="Elapsed brew time" aria-live="off">00:00</output>
+          <p class="timer-stage-name" id="timer-stage">Ready to bloom</p>
+          <p id="timer-pour" class="timer-pour"></p>
+          <p id="timer-scale" class="timer-scale"></p>
+          <p id="timer-instruction" class="help"></p>
+          <p id="timer-next" class="timer-next"></p>
+          <progress id="timer-progress" value="0" max="270" aria-label="Progress to drainage check"></progress>
+        </div>
+        <p id="timer-status" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></p>
+        <ol id="timer-steps" class="timer-steps" aria-label="Pour schedule"></ol>
+        <div class="timer-actions">
+          <button class="save-button" id="timer-toggle" type="button" disabled>Start brewing</button>
+          <button class="tool-button" id="timer-reset" type="button" disabled>Reset</button>
+        </div>
+        <button class="save-button timer-finish" id="timer-finish" type="button" hidden>Finish brew</button>
+        <label class="timer-sound"><input type="checkbox" id="timer-sound" checked> Sound cues</label>
+        <p class="help">Add the amount shown for each pour. The scale target is cumulative, including earlier pours. Keep this screen open; sound and screen wake features depend on your device. If the filter is still full, pause and allow it to drain. Pausing stops the timer, not extraction. The schedule is a starting point, not a deadline. Use a brewer large enough for the batch.</p>
+      </section>
+
+      <details class="block field-box brew-guide" id="brew-guide">
+        <summary>Brewing tips &amp; troubleshooting</summary>
+        <p class="help">Start from a repeatable recipe. Change one thing at a time, taste as the coffee cools, and save what worked.</p>
+        <h3>What does your coffee taste like?</h3>
+        <dl class="brew-tips">
+          <dt>Dry or rough, like strong black tea</dt>
+          <dd>This is often astringency, not acidity. Try a rinsed paper filter, gentler pouring and less swirling. If the drawdown is slow or the cup still dries your mouth, grind a little coarser.</dd>
+          <dt>Sharp, sour or mouth-puckering</dt>
+          <dd>Try a slightly finer grind or a modest increase in water temperature, especially for a light roast. Bright, pleasant fruit acidity is not necessarily a brewing fault.</dd>
+          <dt>Harsh, burnt or bitter</dt>
+          <dd>Try a slightly coarser grind. For a darker roast, a small reduction in water temperature may help.</dd>
+          <dt>Too strong, but otherwise tastes good</dt>
+          <dd>Try a higher water-to-coffee ratio (for example, 1:18 instead of 1:16). If a little added hot water improves the finished cup, concentration was likely part of the problem.</dd>
+          <dt>Weak or watery</dt>
+          <dd>Try a lower ratio first; if also sour, investigate extraction rather than just adding more coffee.</dd>
+        </dl>
+        <h3>Filters, grind and water</h3>
+        <ul class="brew-tip-list">
+          <li><strong>Metal vs. paper:</strong> reusable metal screens can pass more oils and fine particles. If your coffee feels muddy or tannic, try a compatible, rinsed paper filter before buying a new brewer. Make sure air can escape and water drains freely.</li>
+          <li><strong>Reliable reference brew:</strong> a Chemex with its bonded paper filters is a useful starting point for a clean cup. Other paper-filter brewers work too. A thermal carafe can keep coffee hot without a warming plate.</li>
+          <li><strong>Clean equipment:</strong> brush the grinder's burrs and clear old grounds according to the manufacturer's instructions. Remove buildup from the brewer and filter.</li>
+          <li><strong>Pour gently:</strong> wet the grounds evenly for the bloom, pour without digging channels, and don't force the next pour if the filter is full. A smaller batch can help diagnose slow drainage.</li>
+          <li><strong>Water:</strong> start with good-tasting filtered water at around 200°F (93°C). If every coffee tastes sharp or flat, compare another suitable mineral-containing drinking water. Avoid using plain distilled water as a default.</li>
+        </ul>
+        <h3>Adjust for the coffee and its processing</h3>
+        <ul class="brew-tip-list">
+          <li><strong>Washed:</strong> often cleaner, brighter and more transparent. Start at 1:16 and about 200°F; if unpleasantly sour, test a finer grind or slightly hotter water.</li>
+          <li><strong>Natural or honey:</strong> can be fruitier or have more body, depending on the bean and roast. If the cup is heavy or intense, try 1:17–1:18 and keep the pour gentle.</li>
+          <li><strong>Anaerobic, double fermentation or co-fermented:</strong> flavors can be unusually intense. Check the roaster's brew advice and roast date. Start with the usual recipe; if overpowering, try a higher ratio, then test a slightly cooler brew or gentler pouring if needed. Don't assume fermentation alone causes bitterness or dryness.</li>
+          <li><strong>Rest after roasting:</strong> follow the roaster's guidance. For example, Black &amp; White recommends roughly two weeks of rest before its coffees reach greater clarity, especially higher-impact fermentations. This is not a universal requirement.</li>
+        </ul>
+        <p class="help">Coffee variety, roast, process and equipment all matter. No single setting works for every coffee.</p>
+        <p class="help">Further reading: <a href="https://coffeeadastra.com/2022/08/01/the-mechanism-behind-astringency-in-coffee/" target="_blank" rel="noopener noreferrer">Coffee ad Astra: astringency</a> · <a href="https://www.blackwhiteroasters.com/pages/brew-guides" target="_blank" rel="noopener noreferrer">Black &amp; White brewing advice</a> · <a href="https://chemexcoffeemaker.com/products/chemex-bonded-filters-unfolded-circles" target="_blank" rel="noopener noreferrer">Chemex bonded filters</a>.</p>
+      </details>
+
       <section class="block field-box" aria-labelledby="check-in-title">
         <h2 id="check-in-title" class="section-label">Taste check-in</h2>
         <label for="taste-result">What did this cup taste like?</label>
@@ -202,6 +266,8 @@
           <option value="weak">Weak or watery</option>
           <option value="sour">Sour or sharply bright</option>
           <option value="bitter">Bitter or drying</option>
+          <option value="dry">Dry, like strong black tea</option>
+          <option value="strong">Too strong, otherwise pleasant</option>
           <option value="chocolate">More chocolatey after adding water</option>
           <option value="good">Just right</option>
         </select>
@@ -258,7 +324,7 @@
     <section class="block field-box faq" aria-labelledby="faq-title">
       <h2 id="faq-title" class="section-label">Pour-over ratio basics</h2>
       <h3>What is a good starting coffee-to-water ratio for pour-over?</h3>
-      <p>1:16, meaning 1 g of coffee to 16 g of water, is a common starting point and is the default in Live Brew. The calculator lets you choose any ratio from 1:14 to 1:18.</p>
+      <p>1:16, meaning 1 g of coffee to 16 g of water, is a common starting point and is the default in Live Brew. The calculator lets you choose any ratio from 1:12 to 1:20.</p>
       <h3>How much coffee do I need for 500 g of water at 1:16?</h3>
       <p>About 31 g of coffee. Divide the water by 16: 500 g / 16 = 31.25 g.</p>
       <h3>How do I make my pour-over stronger or weaker?</h3>
