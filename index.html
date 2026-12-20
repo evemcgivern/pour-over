@@ -170,9 +170,9 @@
         <fieldset>
           <legend id="concentration-title">How concentrated do you like your cup?</legend>
           <div class="segmented preference-grid">
-            <label class="choice preference-choice"><input type="radio" name="concentration" value="more"><span>More concentrated<small>1 : 14</small></span></label>
+            <label class="choice preference-choice"><input type="radio" name="concentration" value="more"><span>Stronger<small>1 : 14</small></span></label>
             <label class="choice preference-choice"><input type="radio" name="concentration" value="balanced" checked><span>Balanced<small>1 : 16</small></span></label>
-            <label class="choice preference-choice"><input type="radio" name="concentration" value="less"><span>Less concentrated<small>1 : 18</small></span></label>
+            <label class="choice preference-choice"><input type="radio" name="concentration" value="less"><span>Milder<small>1 : 18</small></span></label>
           </div>
           <p class="help">This chooses a starting ratio. Concentration affects strength; extraction and the coffee also shape flavor. Fine-tune the ratio below.</p>
         </fieldset>
@@ -217,7 +217,11 @@
         <p class="help">Rinse the filter and discard the rinse water. Add coffee, then start the timer as you begin the bloom.</p>
         <div id="timer-inline">
           <div id="timer-workspace">
-            <p id="timer-recipe" class="timer-recipe"></p>
+            <p id="timer-recipe" class="timer-recipe" hidden>
+              <span id="timer-recipe-coffee"></span>
+              <span id="timer-recipe-water"></span>
+              <span id="timer-recipe-ratio" class="timer-recipe-ratio"></span>
+            </p>
             <div class="timer-display">
               <output id="brew-clock" aria-label="Elapsed brew time" aria-live="off">00:00</output>
               <p class="timer-stage-name" id="timer-stage">Ready to bloom</p>

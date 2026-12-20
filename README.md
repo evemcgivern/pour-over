@@ -34,7 +34,7 @@ A free pour-over ratio calculator. Static site, no build, no accounts, no analyt
 - Before merging a timer change, test on a real phone: start, enter and exit focus while running, pause/resume, change water units, audio cues, screen wake, finish/reset, and offline reload. Check keyboard and screen-reader focus as well.
 
 ## Maintenance
-- Any change to a cached file: bump `CACHE` in `sw.js` (now `live-brew-v6`), or installed copies keep the old version.
+- Any change to a cached file: bump `CACHE` in `sw.js` (now `live-brew-v7`), or installed copies keep the old version.
 - If the public URL differs from the one above, change it in `index.html` (canonical, `og:url`, `og:image`, `twitter:image`, JSON-LD `url` and `image`), `sitemap.xml`, and `llms.txt`.
 - After editing `og-image.svg`: `rsvg-convert -w 1200 -h 630 og-image.svg -o og-image.png`.
 
