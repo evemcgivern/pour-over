@@ -1,5 +1,5 @@
 // Bump CACHE when any cached file changes so installed copies update.
-const CACHE = "live-brew-v4";
+const CACHE = "live-brew-v6";
 const FILES = ["./", "./index.html", "./styles.css", "./app.js", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png"];
 
 self.addEventListener("install", (event) => {

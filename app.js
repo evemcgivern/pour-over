@@ -1,6 +1,12 @@
 (() => {
   const amount = document.querySelector("#amount");
   const inputUnit = document.querySelector("#input-unit");
+  const inputUnitBox = document.querySelector("#input-unit-box");
+  const amountRow = document.querySelector("#amount-row");
+  const waterUnit = document.querySelector("#water-unit");
+  const waterUnitHelp = document.querySelector("#water-unit-help");
+  const showScaleTargets = document.querySelector("#show-scale-targets");
+  const scaleTargetHelp = document.querySelector("#scale-target-help");
   const outputUnit = document.querySelector("#output-unit");
   const outputUnitLabel = document.querySelector("#output-unit-label");
   const amountLabel = document.querySelector("#amount-label");
@@ -51,6 +57,78 @@
   };
   units.cup = units.water;
   const waterRetention = 2.1;
+  const measurementStorageKey = "pour-over-live-brew-measurement-v1";
+  let waterMeasurement = "floz";
+  let showScale = false;
+  let convertedWaterInput = null;
+
+  const waterUnitIsValid = (id) => units.water.some((unit) => unit.id === id);
+  const selectedWaterUnit = () => units.water.find((unit) => unit.id === waterMeasurement);
+  const waterDigits = (unit) => unit.id === "floz" || unit.id === "oz" ? 2 : 1;
+  const waterSuffix = { floz: "US fl oz", ml: "mL", g: "g", oz: "oz by weight" };
+  const waterNumber = (value, unit) => {
+    const factor = 10 ** waterDigits(unit);
+    return Math.round(value * factor) / factor;
+  };
+  function waterQuantity(value, unit = selectedWaterUnit()) {
+    return Number.isFinite(value) ? waterNumber(value, unit) + " " + waterSuffix[unit.id] : "—";
+  }
+  function formatWater(grams) {
+    const unit = selectedWaterUnit();
+    return waterQuantity(grams / unit.toGrams, unit);
+  }
+
+  function setConvertedWaterInput(grams, unit) {
+    const converted = grams / unit.toGrams;
+    // Preserve the exact underlying recipe even if the input display is rounded.
+    const rounded = waterNumber(converted, unit);
+    amount.value = String(rounded >= 0.1 / unit.toGrams ? rounded : converted);
+    convertedWaterInput = { value: amount.value, grams };
+  }
+
+  function waterInputGrams(unit) {
+    return convertedWaterInput?.value === amount.value
+      ? convertedWaterInput.grams
+      : Number(amount.value) * unit.toGrams;
+  }
+
+  function loadMeasurementPreferences() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(measurementStorageKey) || "{}");
+      if (saved && waterUnitIsValid(saved.waterUnit)) waterMeasurement = saved.waterUnit;
+      if (saved && typeof saved.showScale === "boolean") showScale = saved.showScale;
+    } catch {}
+    waterUnit.value = waterMeasurement;
+    showScaleTargets.checked = showScale;
+    scaleTargetHelp.hidden = !showScale;
+    // The initial 12 fl oz mug is the same physical size in any preferred unit.
+    if (known() !== "coffee") {
+      setConvertedWaterInput(Number(amount.value) * units.water[3].toGrams, selectedWaterUnit());
+    }
+  }
+
+  function saveMeasurementPreferences() {
+    try {
+      localStorage.setItem(measurementStorageKey, JSON.stringify({ waterUnit: waterMeasurement, showScale }));
+    } catch {}
+  }
+
+  function changeWaterMeasurement() {
+    if (!waterUnitIsValid(waterUnit.value)) {
+      waterUnit.value = waterMeasurement;
+      return;
+    }
+    const previous = selectedWaterUnit();
+    waterMeasurement = waterUnit.value;
+    const next = selectedWaterUnit();
+    // A display-unit change must not reinterpret the existing volume as a new dose.
+    if (known() !== "coffee" && amount.value.trim() !== "" && Number.isFinite(Number(amount.value)) && Number(amount.value) > 0) {
+      setConvertedWaterInput(waterInputGrams(previous), next);
+    }
+    saveMeasurementPreferences();
+    update(true);
+    renderHistory();
+  }
 
   const known = () => document.querySelector('input[name="known"]:checked').value;
   const ratio = () => Number(document.querySelector('input[name="ratio"]:checked').value);
@@ -95,7 +173,7 @@
       header.className = "history-header";
       const heading = document.createElement("p");
       const time = new Date(entry.createdAt);
-      heading.textContent = `1 : ${Number(entry.ratio)} · ${Number(entry.coffeeGrams).toFixed(1)} g coffee · ${Number(entry.waterGrams).toFixed(0)} g water`;
+      heading.textContent = `1 : ${Number(entry.ratio)} · ${Number(entry.coffeeGrams).toFixed(1)} g coffee · ${formatWater(Number(entry.waterGrams))} water`;
       const date = document.createElement("p");
       date.className = "hint";
       date.textContent = Number.isNaN(time.getTime()) ? "Saved brew" : time.toLocaleString();
@@ -350,11 +428,15 @@
     const ratioNumber = ratio();
     const guidance = {
       "": "Choose a taste to see one specific starting suggestion.",
-      weak: ratioNumber > 14
+      weak: ratioNumber > 12
         ? `Try one step stronger next time: change 1 : ${ratioNumber} to 1 : ${ratioNumber - 1}. Keep the other variables steady.`
-        : "You're already at 1 : 14. Keep the ratio and try a slightly finer grind next time.",
+        : "You're already at 1 : 12. Keep the ratio and try a slightly finer grind next time.",
       sour: "Try a slightly finer grind next time to increase extraction. Keep the ratio the same for a clearer comparison.",
-      bitter: "Try a slightly coarser grind next time to reduce extraction. Keep the ratio the same for a clearer comparison.",
+      bitter: "If harsh or bitter, test a slightly coarser grind. If your mouth feels dry, try a rinsed paper filter or gentler pouring first. Keep the ratio steady.",
+      dry: "A dry, tea-like sensation may be astringency. If using metal mesh, test paper filtration first; otherwise try gentler pouring, then a slightly coarser grind.",
+      strong: ratioNumber < 20
+        ? `Try a little more water next time: change 1 : ${ratioNumber} to 1 : ${ratioNumber + 1}. Keep the other variables steady.`
+        : "You are already at 1 : 20. Try adding a little hot water to the finished cup.",
       chocolate: "Keep your brew recipe. If topping up brought out chocolate for you, add hot water a little at a time after brewing and measure it separately.",
       good: "Keep this recipe. Change nothing until you want to compare a new version."
     };
@@ -362,14 +444,14 @@
   }
 
   function syncConcentrationToRatio() {
-    const preferenceByRatio = { "15": "more", "16": "balanced", "17": "less" };
+    const preferenceByRatio = { "14": "more", "16": "balanced", "18": "less" };
     concentrationInputs.forEach((input) => {
       input.checked = input.value === preferenceByRatio[String(ratio())];
     });
   }
 
   function setRatioFromConcentration() {
-    const ratioByPreference = { more: "15", balanced: "16", less: "17" };
+    const ratioByPreference = { more: "14", balanced: "16", less: "18" };
     const selected = document.querySelector('input[name="concentration"]:checked');
     const ratioInput = ratioInputs.find((input) => input.value === ratioByPreference[selected.value]);
     if (ratioInput) ratioInput.checked = true;
@@ -431,30 +513,34 @@
 
   function update(announce = false) {
     const mode = known();
-    const inputOptions = units[mode === "coffee" ? "coffee" : "water"];
-    const outputOptions = units[mode === "water" ? "coffee" : "water"];
-    fillSelect(inputUnit, inputOptions, mode === "coffee" ? "g" : "floz");
-    fillSelect(outputUnit, outputOptions, "g");
-    outputUnit.hidden = mode === "cup";
-    outputUnitLabel.hidden = mode === "cup";
+    fillSelect(inputUnit, units.coffee, "g");
+    fillSelect(outputUnit, units.coffee, "g");
+    inputUnitBox.hidden = mode !== "coffee";
+    amountRow.classList.toggle("coffee-input", mode === "coffee");
+    outputUnit.hidden = mode !== "water";
+    outputUnitLabel.hidden = mode !== "water";
 
-    const input = getUnit(inputOptions, inputUnit.value);
-    const output = getUnit(outputOptions, outputUnit.value);
+    const input = mode === "coffee" ? getUnit(units.coffee, inputUnit.value) : selectedWaterUnit();
+    const output = getUnit(units.coffee, outputUnit.value);
+    amount.min = String(0.1 / input.toGrams);
     const amountValue = Number(amount.value);
-    const inputGrams = amountValue * input.toGrams;
+    const inputGrams = mode === "coffee" ? amountValue * input.toGrams : waterInputGrams(input);
     const ratioNumber = ratio();
 
-    amountLabel.textContent = mode === "water" ? "Water amount to brew" : mode === "coffee" ? "Coffee amount" : "Finished mug capacity";
-    inputUnitLabel.textContent = mode === "coffee" ? "Coffee unit" : "Mug / water unit";
+    amountLabel.textContent = mode === "water" ? "Water amount to brew (" + waterSuffix[input.id] + ")" : mode === "coffee" ? "Coffee amount" : "Finished mug capacity (" + waterSuffix[input.id] + ")";
+    inputUnitLabel.textContent = "Coffee unit";
     resultLabel.textContent = mode === "water" ? "Coffee to weigh" : mode === "coffee" ? "Water to pour" : "Coffee to weigh";
     secondaryLabel.hidden = mode !== "cup";
     secondaryValue.hidden = mode !== "cup";
     document.querySelector("#amount-help").textContent = mode === "cup"
       ? "Enter your mug’s finished capacity. The recipe estimates extra brew water because the grounds retain some."
-      : "Enter water poured through the coffee. A scale measures weight; fluid ounces measure volume.";
+      : mode === "coffee"
+      ? "Enter the amount of coffee you want to use."
+      : "Enter the water you will pour through the coffee.";
 
     if (amount.value.trim() === "") {
       currentRecipe = null;
+      updateBrewPlan();
       amount.removeAttribute("aria-invalid");
       amount.setAttribute("aria-describedby", "amount-help");
       amountError.hidden = true;
@@ -469,6 +555,7 @@
     const valid = amount.validity.valid && Number.isFinite(inputGrams) && inputGrams > 0 && inputGrams <= 5000;
     if (!valid) {
       currentRecipe = null;
+      updateBrewPlan();
       const message = inputGrams > 5000
         ? "Enter an amount no greater than 5,000 g."
       : amount.validity.rangeUnderflow || amountValue <= 0
@@ -492,10 +579,10 @@
     amountError.textContent = "";
 
     const resultGrams = mode === "water" ? inputGrams / ratioNumber : mode === "coffee" ? inputGrams * ratioNumber : inputGrams / (ratioNumber - waterRetention);
-    const result = format(resultGrams / output.toGrams, output);
+    const result = mode === "coffee" ? formatWater(resultGrams) : format(resultGrams / output.toGrams, output);
     const coffeeGrams = mode === "water" ? resultGrams : mode === "coffee" ? inputGrams : resultGrams;
     const waterGrams = mode === "water" ? inputGrams : mode === "coffee" ? resultGrams : coffeeGrams * ratioNumber;
-    const shownWater = format(waterGrams, units.water[0]);
+    const shownWater = formatWater(waterGrams);
     const shownCoffee = format(coffeeGrams, units.coffee[0]);
     currentRecipe = {
       ratio: ratioNumber,
@@ -504,28 +591,313 @@
       mode,
       finishedCapacityGrams: mode === "cup" ? inputGrams : null
     };
+    updateBrewPlan();
 
     resultValue.textContent = mode === "cup" ? shownCoffee : result;
-    secondaryValue.textContent = format(waterGrams, { id: "g" }) + " (" + format(waterGrams / units.water[3].toGrams, units.water[3]) + ")";
+    secondaryValue.textContent = shownWater;
     formula.textContent = mode === "cup"
       ? "Brew-water amount includes an estimate for water retained by the grounds."
       : mode === "water"
-      ? shownWater + " water ÷ " + ratioNumber + " ≈ " + shownCoffee + " coffee"
-      : shownCoffee + " coffee × " + ratioNumber + " = " + shownWater + " water";
+      ? shownWater + " water at 1 : " + ratioNumber + " by weight gives " + shownCoffee + " coffee."
+      : shownCoffee + " coffee at 1 : " + ratioNumber + " by weight needs " + shownWater + " water.";
     ratioSummary.textContent = "Coffee : water = 1 : " + ratioNumber;
     if (announce) sayLater(resultLabel.textContent + ": " + (mode === "cup" ? shownCoffee : result) + (mode === "cup" ? ". Water to pour " + secondaryValue.textContent : "") + ". Coffee to water ratio 1 to " + ratioNumber + ".");
   }
 
-  knownInputs.forEach((input) => input.addEventListener("change", () => update(true)));
+  // The timer uses the calculated brew-water amount, including retention in mug mode.
+  const timer = Object.fromEntries(["recipe", "stage", "pour", "scale", "instruction", "next", "progress", "status", "steps", "toggle", "reset", "finish", "sound"].map((id) => [id, document.querySelector("#timer-" + id)]));
+  const brewClock = document.querySelector("#brew-clock");
+  const recipeControls = [amount, inputUnit, outputUnit, waterUnit, ...knownInputs, ...ratioInputs, ...concentrationInputs];
+  let brewPlan = [];
+  let timerState = "idle";
+  let elapsedMs = 0;
+  let startedAt = 0;
+  let timerInterval = null;
+  let lastStage = -1;
+  let audioContext = null;
+  let wakeLock = null;
+  let wakeRequestPending = false;
+  const timeLabel = (seconds) => `${String(Math.floor(seconds / 60)).padStart(2, "0")}:${String(seconds % 60).padStart(2, "0")}`;
+  const gramsLabel = (value) => Number(value.toFixed(1)).toString() + " g";
+
+  function createBrewPlan(recipe) {
+    if (!recipe) return [];
+    const total = recipe.waterGrams;
+    // Bloom with three times the coffee mass; split the rest using the reference
+    // 37 g / 592 g recipe's three post-bloom pours (189, 150, 142 g).
+    const bloom = recipe.coffeeGrams * 3;
+    const rest = total - bloom;
+    const targets = [bloom, bloom + rest * 189 / 481, bloom + rest * 339 / 481, total];
+    const names = ["Bloom", "First pour", "Second pour", "Final pour", "Check drainage"];
+    const instructions = ["Wet all the grounds gently.", "Pour slowly in circles.", "Continue with a gentle pour.", "Finish pouring; allow the coffee to drain.", "Finish when the coffee has fully drained."];
+    const times = [0, 45, 90, 135, 270];
+    // Round cumulative targets first, then subtract so displayed increments add
+    // to the displayed recipe total (even when the conversion has a fraction).
+    const g = targets.map((x) => Math.round(x * 10));
+    const unit = selectedWaterUnit();
+    const factor = 10 ** waterDigits(unit);
+    const water = targets.map((x) => Math.round(x / unit.toGrams * factor));
+    return names.map((name, i) => ({
+      name, instruction: instructions[i], time: times[i],
+      addWater: i < 4 ? (water[i] - (water[i - 1] || 0)) / factor : null,
+      totalGrams: i < 4 ? g[i] / 10 : null
+    }));
+  }
+
+  function elapsedSeconds() {
+    return Math.floor((elapsedMs + (timerState === "running" ? Date.now() - startedAt : 0)) / 1000);
+  }
+
+  function setRecipeLocked(locked) {
+    recipeControls.forEach((control) => { control.disabled = locked; });
+    waterUnitHelp.textContent = locked
+      ? "Finish or reset the brew to change recipe settings or water units."
+      : "Applies to the calculator, guided pours and brew history. Saved on this device.";
+  }
+
+  function renderBrewSteps() {
+    timer.steps.replaceChildren();
+    brewPlan.forEach((step) => {
+      const item = document.createElement("li");
+      item.className = "timer-step";
+      const time = document.createElement("span");
+      time.className = "timer-step-time";
+      time.textContent = timeLabel(step.time);
+      const body = document.createElement("div");
+      const title = document.createElement("strong");
+      title.textContent = step.name;
+      body.append(title);
+      if (step.addWater !== null) {
+        const add = document.createElement("strong");
+        add.className = "timer-add";
+        add.textContent = "Add " + waterQuantity(step.addWater);
+        body.append(add);
+        if (showScale) {
+          const secondary = document.createElement("span");
+          secondary.className = "timer-step-meta";
+          secondary.textContent = "Scale total " + gramsLabel(step.totalGrams);
+          body.append(secondary);
+        }
+      } else {
+        const detail = document.createElement("span");
+        detail.className = "timer-step-meta";
+        detail.textContent = step.instruction;
+        body.append(detail);
+      }
+      item.append(time, body);
+      timer.steps.append(item);
+    });
+  }
+
+  function playBrewCue() {
+    if (!timer.sound.checked || !audioContext || audioContext.state !== "running") return;
+    try {
+      const oscillator = audioContext.createOscillator();
+      const gain = audioContext.createGain();
+      oscillator.frequency.value = 740;
+      gain.gain.setValueAtTime(0.12, audioContext.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioContext.currentTime + 0.4);
+      oscillator.connect(gain);
+      gain.connect(audioContext.destination);
+      oscillator.start();
+      oscillator.stop(audioContext.currentTime + 0.4);
+    } catch {}
+  }
+
+  function enableBrewSound() {
+    if (!timer.sound.checked) return;
+    try {
+      const Audio = window.AudioContext || window.webkitAudioContext;
+      if (!Audio) return;
+      if (!audioContext) audioContext = new Audio();
+      audioContext.resume().catch(() => {});
+    } catch {}
+  }
+
+  async function requestBrewWakeLock() {
+    if (!navigator.wakeLock || wakeLock || wakeRequestPending || timerState !== "running" || document.hidden) return;
+    wakeRequestPending = true;
+    try {
+      const lock = await navigator.wakeLock.request("screen");
+      if (timerState !== "running" || document.hidden) {
+        await lock.release();
+        return;
+      }
+      wakeLock = lock;
+      lock.addEventListener("release", () => { if (wakeLock === lock) wakeLock = null; });
+    } catch {} finally {
+      wakeRequestPending = false;
+    }
+  }
+
+  function releaseBrewWakeLock() {
+    const lock = wakeLock;
+    wakeLock = null;
+    if (lock) lock.release().catch(() => {});
+  }
+
+  const setText = (element, value) => { if (element.textContent !== value) element.textContent = value; };
+  const stageIndex = (seconds) => brewPlan.reduce((index, step, next) => seconds >= step.time ? next : index, 0);
+  function stageAnnouncement(step) {
+    if (!step) return "";
+    if (step.addWater === null) return step.name + ". " + step.instruction;
+    return step.name + ". Add " + waterQuantity(step.addWater) + "." +
+      (showScale ? " Scale total " + gramsLabel(step.totalGrams) + "." : "");
+  }
+
+  function renderBrewTimer() {
+    const seconds = elapsedSeconds();
+    setText(brewClock, timeLabel(seconds));
+    if (timer.progress.value !== Math.min(270, seconds)) timer.progress.value = Math.min(270, seconds);
+    timer.toggle.disabled = !brewPlan.length || timerState === "finished";
+    timer.reset.disabled = timerState === "idle";
+    setText(timer.toggle, timerState === "running" ? "Pause" : timerState === "paused" ? "Resume" : timerState === "finished" ? "Brew finished" : "Start brewing");
+    if (!brewPlan.length) {
+      setText(timer.stage, "Enter a valid recipe");
+      [timer.pour, timer.scale, timer.instruction, timer.next].forEach((el) => setText(el, ""));
+      timer.scale.hidden = true;
+      timer.finish.hidden = true;
+      return;
+    }
+    const i = stageIndex(seconds);
+    const step = brewPlan[i];
+    const finished = timerState === "finished";
+    setText(timer.stage, finished ? "Brew complete" : timerState === "idle" ? "Ready to bloom" : step.name);
+    setText(timer.pour, finished || step.addWater === null ? "" : "Add " + waterQuantity(step.addWater));
+    timer.scale.hidden = finished || step.totalGrams === null || !showScale;
+    setText(timer.scale, timer.scale.hidden ? "" : "Scale total " + gramsLabel(step.totalGrams));
+    setText(timer.instruction, finished ? "Enjoy your coffee!" : step.instruction);
+    setText(timer.next, finished ? `Total brew time: ${timeLabel(seconds)}` : timerState === "paused" ? "Timer paused" : i + 1 < brewPlan.length ? `Next: ${brewPlan[i + 1].name} in ${timeLabel(brewPlan[i + 1].time - seconds)}` : "Allow to drain fully.");
+    timer.finish.hidden = finished || i < 3 || timerState === "idle";
+    [...timer.steps.children].forEach((item, index) => {
+      item.classList.toggle("active", !finished && index === i);
+      item.classList.toggle("done", finished || index < i);
+      if (!finished && index === i) {
+        if (item.getAttribute("aria-current") !== "step") item.setAttribute("aria-current", "step");
+      } else if (item.getAttribute("aria-current") !== null) item.removeAttribute("aria-current");
+    });
+    if (timerState === "running" && i !== lastStage) {
+      if (lastStage >= 0) playBrewCue();
+      lastStage = i;
+      timer.status.textContent = stageAnnouncement(step);
+    }
+  }
+
+  function stopBrewClock() {
+    if (timerState === "running") elapsedMs += Date.now() - startedAt;
+    clearInterval(timerInterval);
+    timerInterval = null;
+    releaseBrewWakeLock();
+  }
+
+  function resetBrewTimer() {
+    stopBrewClock();
+    elapsedMs = 0;
+    lastStage = -1;
+    timerState = "idle";
+    setRecipeLocked(false);
+    timer.status.textContent = "Brew timer reset.";
+    renderBrewTimer();
+  }
+
+  function updateBrewPlan() {
+    if (timerState === "running" || timerState === "paused") return;
+    if (timerState === "finished") resetBrewTimer();
+    brewPlan = createBrewPlan(currentRecipe);
+    timer.recipe.textContent = currentRecipe ? `${gramsLabel(currentRecipe.coffeeGrams)} coffee · ${formatWater(currentRecipe.waterGrams)} water · 1 : ${currentRecipe.ratio}` : "";
+    renderBrewSteps();
+    renderBrewTimer();
+  }
+
+  timer.toggle.addEventListener("click", () => {
+    if (!brewPlan.length || timerState === "finished") return;
+    if (timerState === "running") {
+      stopBrewClock();
+      timerState = "paused";
+      timer.status.textContent = "Brew timer paused.";
+    } else {
+      const resuming = timerState === "paused";
+      enableBrewSound();
+      setRecipeLocked(true);
+      startedAt = Date.now();
+      timerState = "running";
+      timerInterval = setInterval(renderBrewTimer, 200);
+      requestBrewWakeLock();
+      if (resuming) timer.status.textContent = "Brew timer resumed. " + stageAnnouncement(brewPlan[stageIndex(elapsedSeconds())]);
+    }
+    renderBrewTimer();
+  });
+  timer.reset.addEventListener("click", () => {
+    resetBrewTimer();
+    if (!timer.toggle.disabled) timer.toggle.focus();
+  });
+  timer.finish.addEventListener("click", () => {
+    stopBrewClock();
+    timerState = "finished";
+    setRecipeLocked(false);
+    timer.status.textContent = "Brew complete. Total time " + timeLabel(elapsedSeconds()) + ".";
+    renderBrewTimer();
+    timer.reset.focus();
+  });
+  timer.sound.addEventListener("change", () => { if (timer.sound.checked && timerState === "running") enableBrewSound(); });
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) releaseBrewWakeLock();
+    else {
+      renderBrewTimer();
+      requestBrewWakeLock();
+    }
+  });
+
+  // Focus mode relocates the existing workspace instead of creating a second timer.
+  const focusDialog = document.querySelector("#timer-focus-dialog");
+  const focusButton = document.querySelector("#timer-focus");
+  const focusTitle = document.querySelector("#timer-focus-title");
+  const focusContent = document.querySelector("#timer-focus-content");
+  const inlineContent = document.querySelector("#timer-inline");
+  const timerWorkspace = document.querySelector("#timer-workspace");
+  focusButton.hidden = typeof focusDialog.showModal !== "function";
+  focusButton.addEventListener("click", () => {
+    if (focusDialog.open) return;
+    try {
+      focusContent.append(timerWorkspace);
+      focusDialog.showModal();
+      focusTitle.focus();
+    } catch {
+      if (focusDialog.open) focusDialog.close();
+      inlineContent.append(timerWorkspace);
+      focusButton.hidden = true;
+    }
+  });
+  document.querySelector("#timer-focus-exit").addEventListener("click", () => focusDialog.close());
+  focusDialog.addEventListener("close", () => {
+    inlineContent.append(timerWorkspace);
+    focusButton.focus();
+  });
+
+  knownInputs.forEach((input) => input.addEventListener("change", () => {
+    convertedWaterInput = null;
+    update(true);
+  }));
   ratioInputs.forEach((input) => input.addEventListener("change", () => {
     syncConcentrationToRatio();
     update(true);
     updateTasteGuidance();
   }));
   concentrationInputs.forEach((input) => input.addEventListener("change", setRatioFromConcentration));
-  amount.addEventListener("input", () => update(false));
-  amount.addEventListener("change", () => update(true));
+  amount.addEventListener("input", () => { convertedWaterInput = null; update(false); });
+  amount.addEventListener("change", () => { convertedWaterInput = null; update(true); });
   [inputUnit, outputUnit].forEach((control) => control.addEventListener("change", () => update(true)));
+  waterUnit.addEventListener("change", changeWaterMeasurement);
+  showScaleTargets.addEventListener("change", () => {
+    showScale = showScaleTargets.checked;
+    scaleTargetHelp.hidden = !showScale;
+    saveMeasurementPreferences();
+    renderBrewSteps();
+    renderBrewTimer();
+    if ((timerState === "running" || timerState === "paused") && showScale && !timer.scale.hidden) {
+      timer.status.textContent = timer.scale.textContent + ".";
+    }
+  });
   tasteResult.addEventListener("change", updateTasteGuidance);
   brewNote.addEventListener("input", scheduleBrewNoteSave);
   saveBrewButton.addEventListener("click", saveCurrentBrew);
@@ -572,6 +944,7 @@
     navigator.serviceWorker.register("sw.js").catch(() => {});
   }
 
+  loadMeasurementPreferences();
   loadBrewNote();
   renderHistory();
   update(false);
