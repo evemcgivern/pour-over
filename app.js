@@ -605,7 +605,7 @@
   }
 
   // The timer uses the calculated brew-water amount, including retention in mug mode.
-  const timer = Object.fromEntries(["recipe", "stage", "pour", "scale", "instruction", "next", "progress", "status", "steps", "toggle", "reset", "finish", "sound"].map((id) => [id, document.querySelector("#timer-" + id)]));
+  const timer = Object.fromEntries(["recipe", "recipe-coffee", "recipe-water", "recipe-ratio", "stage", "pour", "scale", "instruction", "next", "progress", "status", "steps", "toggle", "reset", "finish", "sound"].map((id) => [id, document.querySelector("#timer-" + id)]));
   const brewClock = document.querySelector("#brew-clock");
   const recipeControls = [amount, inputUnit, outputUnit, waterUnit, ...knownInputs, ...ratioInputs, ...concentrationInputs];
   let brewPlan = [];
@@ -804,7 +804,10 @@
     if (timerState === "running" || timerState === "paused") return;
     if (timerState === "finished") resetBrewTimer();
     brewPlan = createBrewPlan(currentRecipe);
-    timer.recipe.textContent = currentRecipe ? `${gramsLabel(currentRecipe.coffeeGrams)} coffee · ${formatWater(currentRecipe.waterGrams)} water · 1 : ${currentRecipe.ratio}` : "";
+    timer.recipe.hidden = !currentRecipe;
+    timer["recipe-coffee"].textContent = currentRecipe ? `${gramsLabel(currentRecipe.coffeeGrams)} coffee` : "";
+    timer["recipe-water"].textContent = currentRecipe ? `${formatWater(currentRecipe.waterGrams)} water` : "";
+    timer["recipe-ratio"].textContent = currentRecipe ? `Ratio 1:${currentRecipe.ratio}` : "";
     renderBrewSteps();
     renderBrewTimer();
   }

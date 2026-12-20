@@ -43,8 +43,6 @@ legend, .section-label { display: block; margin-bottom: 9px; font-weight: 700; }
 .segmented { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .preference-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .ratios { grid-template-columns: repeat(5, minmax(0, 1fr)); }
-.preference-choice span { min-height: 58px; gap: 2px; padding-inline: 5px; }
-.preference-choice small { font-size: .8rem; font-weight: 550; }
 .ratio-adjustment { margin-top: 12px; }
 .ratio-adjustment summary { min-height: 44px; padding: 9px 0; cursor: pointer; font-weight: 700; }
 .choice { position: relative; }
@@ -67,6 +65,19 @@ legend, .section-label { display: block; margin-bottom: 9px; font-weight: 700; }
   font-weight: 650;
   text-align: center;
 }
+/* Let all three preset buttons stretch to the tallest label without clipping. */
+.preference-choice { display: flex; min-width: 0; }
+.preference-choice span {
+  flex: 1;
+  min-width: 0;
+  min-height: 64px;
+  padding: 8px 5px;
+  gap: 2px;
+  align-content: center;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+.preference-choice small { font-size: .8rem; font-weight: 550; }
 .choice input:checked + span {
   color: white;
   background: var(--accent);
@@ -214,7 +225,18 @@ output {
 /* Guided pour-over */
 .ratios { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .brew-timer .section-label { margin-top: 0; }
-.timer-recipe { font-weight: 650; text-align: center; margin: 18px 0 6px; }
+.timer-recipe {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: baseline;
+  gap: 4px 14px;
+  font-weight: 650;
+  text-align: center;
+  margin: 14px 0 8px;
+}
+.timer-recipe > span { min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
+.timer-recipe-ratio { color: var(--muted); font-size: .9rem; }
 .timer-display { text-align: center; padding: 10px 10px; background: var(--good); border-radius: 15px; }
 #brew-clock { font-size: clamp(2.6rem, 10vw, 3.5rem); font-variant-numeric: tabular-nums; letter-spacing: -.045em; color: var(--accent); }
 .timer-stage-name { font-weight: 750; font-size: 1.25rem; margin: 8px 0 3px; }
@@ -283,6 +305,7 @@ output {
 .timer-focus-dialog .timer-display { padding: 16px 12px; }
 body:has(.timer-focus-dialog[open]) { overflow: hidden; }
 @media (max-width: 520px) {
+  .timer-recipe-ratio { flex-basis: 100%; }
   .amount-row { grid-template-columns: 1fr; }
   .timer-focus-dialog { padding: 12px; }
 }
