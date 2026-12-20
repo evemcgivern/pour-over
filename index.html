@@ -58,7 +58,7 @@
     "Convert between g, oz, mL, and US fl oz",
     "Finished-mug mode estimates water retained by grounds (about 2.1 g per g of coffee, from a UC Davis coffee-brewing study)",
     "Taste-based adjustment tips",
-    "Guided pour timer with individual US fl oz and gram amounts",
+    "Guided pour timer with a compact focus view and individual amounts in your preferred water measurement",
     "Opt-in brew history saved only in your browser (localStorage); no accounts, no analytics, no sync",
     "Backup and restore as JSON",
     "Copy or CSV export for Google Sheets",
@@ -142,14 +142,24 @@
       </fieldset>
 
       <div class="block field-box">
-        <div class="amount-row">
+        <div class="amount-row" id="amount-row">
           <div>
             <label for="amount" id="amount-label">Water amount to brew</label>
             <input id="amount" type="number" inputmode="decimal" min="0.1" max="5000" step="any" value="12" required aria-describedby="amount-help">
           </div>
-          <div>
-            <label for="input-unit" id="input-unit-label">Water unit</label>
+          <div id="input-unit-box" hidden>
+            <label for="input-unit" id="input-unit-label">Coffee unit</label>
             <select id="input-unit"></select>
+          </div>
+          <div id="water-unit-box">
+            <label for="water-unit">Water measurement</label>
+            <select id="water-unit" aria-describedby="water-unit-help">
+              <option value="floz">US fluid ounces (fl oz)</option>
+              <option value="ml">Milliliters (mL)</option>
+              <option value="g">Grams (g)</option>
+              <option value="oz">Ounces by weight (oz)</option>
+            </select>
+            <p class="help" id="water-unit-help">Applies to the calculator, guided pours and brew history. Saved on this device.</p>
           </div>
         </div>
         <p class="help" id="amount-help">Enter the finished drink capacity, not the water poured through the coffee. A scale measures weight; fluid ounces measure volume.</p>
@@ -200,27 +210,51 @@
       </div>
 
       <section class="block field-box brew-timer" aria-labelledby="brew-timer-title">
-        <h2 id="brew-timer-title" class="section-label">Guided pour-over</h2>
-        <p class="help">Rinse the filter, discard the rinse water, add your coffee, then start the timer as you begin the bloom.</p>
-        <p id="timer-recipe" class="timer-recipe"></p>
-        <div class="timer-display">
-          <output id="brew-clock" aria-label="Elapsed brew time" aria-live="off">00:00</output>
-          <p class="timer-stage-name" id="timer-stage">Ready to bloom</p>
-          <p id="timer-pour" class="timer-pour"></p>
-          <p id="timer-scale" class="timer-scale"></p>
-          <p id="timer-instruction" class="help"></p>
-          <p id="timer-next" class="timer-next"></p>
-          <progress id="timer-progress" value="0" max="270" aria-label="Progress to drainage check"></progress>
+        <div class="timer-section-header">
+          <h2 id="brew-timer-title" class="section-label">Guided pour-over</h2>
+          <button class="tool-button timer-focus-button" id="timer-focus" type="button" aria-haspopup="dialog" hidden>Focus timer</button>
         </div>
-        <p id="timer-status" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></p>
-        <ol id="timer-steps" class="timer-steps" aria-label="Pour schedule"></ol>
-        <div class="timer-actions">
-          <button class="save-button" id="timer-toggle" type="button" disabled>Start brewing</button>
-          <button class="tool-button" id="timer-reset" type="button" disabled>Reset</button>
+        <p class="help">Rinse the filter and discard the rinse water. Add coffee, then start the timer as you begin the bloom.</p>
+        <div id="timer-inline">
+          <div id="timer-workspace">
+            <p id="timer-recipe" class="timer-recipe"></p>
+            <div class="timer-display">
+              <output id="brew-clock" aria-label="Elapsed brew time" aria-live="off">00:00</output>
+              <p class="timer-stage-name" id="timer-stage">Ready to bloom</p>
+              <p id="timer-pour" class="timer-pour"></p>
+              <p id="timer-scale" class="timer-scale" hidden></p>
+              <p id="timer-instruction" class="help"></p>
+              <p id="timer-next" class="timer-next"></p>
+              <progress id="timer-progress" value="0" max="270" aria-label="Progress to drainage check"></progress>
+            </div>
+            <p id="timer-status" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></p>
+            <div class="timer-actions">
+              <button class="save-button" id="timer-toggle" type="button" disabled>Start brewing</button>
+              <button class="tool-button" id="timer-reset" type="button" disabled>Reset</button>
+            </div>
+            <button class="save-button timer-finish" id="timer-finish" type="button" hidden>Finish brew</button>
+            <p class="help timer-pour-tip">If the filter is still full, pause and let it drain before the next pour.</p>
+            <details class="timer-details">
+              <summary>Pour schedule</summary>
+              <ol id="timer-steps" class="timer-steps" role="list" aria-label="Pour schedule"></ol>
+            </details>
+            <details class="timer-details">
+              <summary>Timer settings (sound and scale)</summary>
+              <label class="timer-option"><input type="checkbox" id="show-scale-targets" aria-describedby="scale-target-help"> Show scale totals (g)</label>
+              <p class="help" id="scale-target-help" hidden>Tare the scale after adding the grounds. The scale total includes earlier pours.</p>
+              <label class="timer-sound"><input type="checkbox" id="timer-sound" checked> Sound cues</label>
+              <p class="help">Keep this screen visible. Sound and screen wake features depend on your device. Pausing stops the timer, not extraction. The schedule is a starting point, not a deadline. Use a brewer large enough for the batch.</p>
+            </details>
+          </div>
         </div>
-        <button class="save-button timer-finish" id="timer-finish" type="button" hidden>Finish brew</button>
-        <label class="timer-sound"><input type="checkbox" id="timer-sound" checked> Sound cues</label>
-        <p class="help">Add the amount shown for each pour. The scale target is cumulative, including earlier pours. Keep this screen open; sound and screen wake features depend on your device. If the filter is still full, pause and allow it to drain. Pausing stops the timer, not extraction. The schedule is a starting point, not a deadline. Use a brewer large enough for the batch.</p>
+        <dialog id="timer-focus-dialog" class="timer-focus-dialog" aria-labelledby="timer-focus-title">
+          <div class="timer-focus-header">
+            <h2 id="timer-focus-title" class="section-label" tabindex="-1">Guided pour-over</h2>
+            <button class="tool-button" id="timer-focus-exit" type="button">Exit focus</button>
+          </div>
+          <div id="timer-focus-content"></div>
+          <p class="help">Exiting focus won't stop your timer.</p>
+        </dialog>
       </section>
 
       <details class="block field-box brew-guide" id="brew-guide">
@@ -306,7 +340,7 @@
 
       <aside class="insight" aria-labelledby="taste-note-title">
         <p id="taste-note-title"><strong>How the numbers work</strong></p>
-        <p class="hint">The finished-mug calculation estimates that coffee grounds retain about 2.1 g water per gram of coffee. For a 12 US fl oz mug at 1 : 16, that is about 25.5 g coffee and 408 g (13.8 US fl oz) brew water. Retention varies by coffee, grind, and brewer, so treat this as a starting estimate. <a href="https://doi.org/10.1111/1750-3841.16531">Source: coffee brewing control chart study</a>.</p>
+        <p class="hint">Ratios are by weight; the calculator converts water volume using the kitchen approximation 1 mL ≈ 1 g. The finished-mug calculation estimates that coffee grounds retain about 2.1 g water per gram of coffee. For a 12 US fl oz mug at 1 : 16, that is about 25.5 g coffee and 408 g (13.8 US fl oz) brew water. Retention varies by coffee, grind, and brewer, so treat this as a starting estimate. <a href="https://doi.org/10.1111/1750-3841.16531">Source: coffee brewing control chart study</a>.</p>
         <details>
           <summary>How taste can guide adjustments</summary>
           <p>Ratio changes cup strength and can also affect extraction. Grind and pouring affect extraction too.</p>

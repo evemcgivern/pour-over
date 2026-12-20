@@ -4,7 +4,7 @@
 
 ## What it does
 
-- [Live Brew app](https://evemcgivern.github.io/pour-over/): the calculator (single page, `index.html`). Coffee-first, water-first, and finished-mug modes; g, oz, mL, and US fl oz conversion; guided pour timer with individual pour quantities; taste- and processing-based troubleshooting tips; short "Pour-over ratio basics" Q&A on the same page.
+- [Live Brew app](https://evemcgivern.github.io/pour-over/): the calculator (single page, `index.html`). Coffee-first, water-first, and finished-mug modes; locally saved water measurement preference (g, weight oz, mL, or US fl oz); compact guided pour timer with a focus view, individual pour quantities and optional cumulative gram targets; taste- and processing-based troubleshooting tips; short "Pour-over ratio basics" Q&A on the same page.
 - Finished-mug mode estimates the water retained by grounds at about 2.1 g per gram of coffee. Actual retention varies by coffee, grind, and brewer.
 - Copy or CSV export for Google Sheets, and backup/restore as JSON.
 - Installable as a home-screen app; works offline.
